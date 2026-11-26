@@ -1,0 +1,185 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --pink-bg: #fff5f8;
+    --pink-soft: #ffe4ec;
+    --pink-pastel: #ffb6c1;
+    --pink-accent: #ff7aa2;
+    --pink-dark: #c94a70;
+    --text-main: #4a2c36;
+    --text-muted: #8c6471;
+    --card-border: #ffd6e3;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: linear-gradient(135deg, #fff5f8 0%, #ffeef4 100%) !important;
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+/* Navbar Pink Pastel */
+.navbar {
+    background: linear-gradient(90deg, #ff8fab 0%, #ffb3c6 100%) !important;
+    box-shadow: 0 4px 20px rgba(255, 122, 162, 0.22);
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+.navbar-brand {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+}
+
+.navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.45rem 1rem !important;
+    transition: all 0.2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff !important;
+}
+
+.navbar .btn-outline-light {
+    border-radius: 999px;
+    border-color: rgba(255, 255, 255, 0.75);
+    font-weight: 600;
+}
+
+.navbar .btn-outline-light:hover {
+    background-color: #ffffff;
+    color: var(--pink-dark);
+}
+
+/* Card & Shadow Estetik */
+.card {
+    background-color: #ffffff;
+    border: 1.5px solid var(--card-border) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 28px rgba(255, 143, 171, 0.12) !important;
+    overflow: hidden;
+}
+
+.card-header {
+    background-color: #fff9fb !important;
+    border-bottom: 1.5px solid var(--card-border) !important;
+    color: var(--pink-dark);
+    font-weight: 700 !important;
+    padding: 1rem 1.35rem;
+}
+
+/* Kartu Omzet Utama (Pengganti bg-warning kuning) */
+.card.bg-warning {
+    background: linear-gradient(135deg, #ff8fab 0%, #ff7096 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+.card.bg-warning .small,
+.card.bg-warning h3 {
+    color: #ffffff !important;
+}
+
+/* Form Input & Select */
+.form-label {
+    color: var(--text-main);
+}
+
+.form-control,
+.form-select {
+    border: 1.5px solid #ffd1df;
+    border-radius: 12px;
+    padding: 0.6rem 0.9rem;
+    color: var(--text-main);
+    background-color: #fffcfd;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pink-accent);
+    box-shadow: 0 0 0 0.22rem rgba(255, 122, 162, 0.2);
+    background-color: #ffffff;
+}
+
+/* Kotak Total Bayar */
+.bg-light.rounded.border {
+    background-color: var(--pink-soft) !important;
+    border: 1.5px dashed var(--pink-accent) !important;
+    border-radius: 14px !important;
+    color: var(--pink-dark);
+}
+
+/* Tombol-tombol Tema Pink Pastel */
+.btn-success,
+.btn-warning,
+.btn-dark {
+    background: linear-gradient(135deg, #ff7aa2 0%, #ff5c8a 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    padding: 0.65rem 1.2rem;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(255, 92, 138, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-success:hover,
+.btn-warning:hover,
+.btn-dark:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(255, 92, 138, 0.38);
+}
+
+/* Tabel Laporan & Produk */
+.table {
+    border-color: var(--card-border) !important;
+}
+
+.table thead.table-dark th {
+    background-color: #ff8fab !important;
+    border-color: #ff8fab !important;
+    color: #ffffff !important;
+}
+
+.table thead.table-light th {
+    background-color: var(--pink-soft) !important;
+    color: var(--pink-dark) !important;
+}
+
+.table tfoot .table-warning td {
+    background-color: var(--pink-soft) !important;
+    color: var(--pink-dark) !important;
+}
+
+/* Link & Alert */
+a {
+    color: var(--pink-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #ff5c8a;
+    text-decoration: underline;
+}
+
+.alert-success {
+    background-color: #ffe8f0;
+    border-color: #ffb6c1;
+    color: #9e2a4b;
+    border-radius: 14px;
+}
+
+.alert-danger {
+    background-color: #ffe3e8;
+    border-color: #ffa3b5;
+    color: #a4133c;
+    border-radius: 14px;
+}
