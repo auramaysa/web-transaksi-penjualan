@@ -24,7 +24,7 @@ button{margin-top:14px;width:100%;padding:8px;border:0;border-radius:8px;backgro
 @media print{button{display:none}body{background:#fff}}
 </style></head><body>
 <div class="nota">
-  <h1>Batagor &amp; Cimol 5K</h1>
+  <h1>Bacim AA Fahmi uyy</h1>
   <div class="c"><?= e($t['no_nota']) ?><br><?= date('d/m/Y H:i', strtotime($t['tanggal'])) ?><br>Kasir: <?= e($t['nama_lengkap'] ?? '-') ?></div>
   <hr>
   <div class="r"><span><?= e($t['nama_menu']) ?> x<?= (int)$t['qty'] ?></span><span><?= rupiah($t['harga_satuan'] * $t['qty']) ?></span></div>
