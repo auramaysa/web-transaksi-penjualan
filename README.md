@@ -68,12 +68,15 @@ Kami membuat aplikasi web kasir sederhana yang menjawab ketiga permasalahan di a
 
 - `koneksi.php`: koneksi database dan fungsi bantu
 - `login.php`, `register.php`, `logout.php`: autentikasi
-- `index.php`: halaman kasir dan dashboard
+- `index.php`: halaman kasir dan dashboard, termasuk pilihan metode pembayaran (Tunai dan QRIS)
 - `produk.php`: kelola stok
-- `laporan.php`: laporan penjualan
+- `laporan.php`: laporan penjualan, termasuk rekap per metode pembayaran
 - `nota.php`: cetak nota
 - `header.php`, `footer.php`: kerangka halaman
 - `assets/style.css`: tema tampilan
+- `assets/qris.png`: gambar QRIS untuk pembayaran non-tunai
+- `database.sql`: struktur database
+- `kontribusi-*.ts`: catatan kontribusi tiap anggota kelompok
 
 ## Cara Menjalankan
 
