@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="card auth-card p-4">
     <div class="text-center mb-3">
       <div class="auth-brand">Buat akun kasir</div>
-      <div class="text-secondary">Batagor &amp; Cimol 5K</div>
+      <div class="text-secondary">Bacim AA Fahmi uyy</div>
     </div>
     <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
     <form method="post">

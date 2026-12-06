@@ -15,7 +15,7 @@ $halaman = basename($_SERVER['PHP_SELF']);
 <body>
 <nav class="navbar navbar-expand-md navbar-pink">
   <div class="container">
-    <a class="navbar-brand" href="index.php">Batagor &amp; Cimol 5K</a>
+    <a class="navbar-brand" href="index.php">Bacim AA Fahmi uyy</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav" aria-label="Menu">
       <span class="navbar-toggler-icon"></span>
     </button>

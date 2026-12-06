@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="auth-wrap">
   <div class="card auth-card p-4">
     <div class="text-center mb-3">
-      <div class="auth-brand">Batagor &amp; Cimol 5K</div>
+      <div class="auth-brand">Bacim AA Fahmi uyy</div>
       <div class="text-secondary">Masuk untuk mencatat penjualan</div>
     </div>
     <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
