@@ -55,6 +55,7 @@ Kami membuat aplikasi web kasir sederhana yang menjawab ketiga permasalahan di a
 - Cetak nota
 - Laporan penjualan per periode
 - Tampilan tema pink pastel dan responsif
+- Pilihan metode pembayaran: Tunai dan QRIS
 
 ## Teknologi
 
@@ -113,6 +114,7 @@ CREATE TABLE transaksi (
   uang_diterima INT NOT NULL,
   kembalian INT NOT NULL,
   level_pedas VARCHAR(30) DEFAULT 'Sedang',
+  metode_bayar ENUM('Tunai','QRIS') NOT NULL DEFAULT 'Tunai',
   id_user INT,
   FOREIGN KEY (id_user) REFERENCES users(id) ON DELETE SET NULL
 );
