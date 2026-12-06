@@ -1,0 +1,9 @@
+CARA PAKAI
+1. Salin folder "webtransaksipenjualan" ke C:\xampp\htdocs\
+2. Nyalakan Apache dan MySQL di XAMPP.
+3. Buka http://localhost/phpmyadmin -> tab SQL -> tempel isi database.sql -> Go.
+4. Buka http://localhost/webtransaksipenjualan/
+5. Login: username  mayzalin  |  password  admin123
+
+Jika MySQL kamu memakai password, ubah baris koneksi di config.php.
+Warna tema diatur di bagian :root pada style.css.
