@@ -3,13 +3,15 @@
 require 'koneksi.php';
 wajib_login();
 
-$pedas_list = ['Tidak Pedas', 'Sedang', 'Pedas', 'Extra Pedas'];
+$pedas_list  = ['Tidak Pedas', 'Sedang', 'Pedas', 'Extra Pedas'];
+$metode_list = ['Tunai', 'QRIS'];
 
 /* ---------- Simpan transaksi ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan') {
     $nama_menu = $_POST['nama_menu'] ?? '';
     $qty = (int)($_POST['qty'] ?? 0);
     $pedas = in_array($_POST['level_pedas'] ?? '', $pedas_list) ? $_POST['level_pedas'] : 'Sedang';
+    $metode = in_array($_POST['metode_bayar'] ?? '', $metode_list) ? $_POST['metode_bayar'] : 'Tunai';
     $uang = (int)($_POST['uang_diterima'] ?? 0);
 
     if (!in_array($nama_menu, ['Batagor', 'Cimol']) || $qty < 1) {
@@ -28,15 +30,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
 
         $harga = (int)$m['harga'];
         $total = $harga * $qty;
+        if ($metode === 'QRIS') { $uang = $total; }   // QRIS selalu dibayar pas
         if ($uang < $total) throw new Exception('Uang diterima kurang dari total bayar.');
         $kembalian = $uang - $total;
         $no_nota = 'NT' . date('ymdHis') . rand(10, 99);
         $uid = (int)$_SESSION['user_id'];
 
         $i = mysqli_prepare($conn, "INSERT INTO transaksi
-            (no_nota, tanggal, nama_menu, harga_satuan, qty, total_bayar, uang_diterima, kembalian, level_pedas, id_user)
-            VALUES (?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($i, 'ssiiiiisi', $no_nota, $nama_menu, $harga, $qty, $total, $uang, $kembalian, $pedas, $uid);
+            (no_nota, tanggal, nama_menu, harga_satuan, qty, total_bayar, uang_diterima, kembalian, level_pedas, metode_bayar, id_user)
+            VALUES (?, NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($i, 'ssiiiiissi', $no_nota, $nama_menu, $harga, $qty, $total, $uang, $kembalian, $pedas, $metode, $uid);
         mysqli_stmt_execute($i);
         $id_baru = mysqli_insert_id($conn);
 
@@ -45,7 +48,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
         mysqli_stmt_execute($u);
 
         mysqli_commit($conn);
-        flash('success', "Transaksi $no_nota tersimpan. Kembalian " . rupiah($kembalian) . '.');
+        $pesan = "Transaksi $no_nota tersimpan ($metode).";
+        if ($metode === 'Tunai') $pesan .= ' Kembalian ' . rupiah($kembalian) . '.';
+        flash('success', $pesan);
         $_SESSION['nota_terakhir'] = $id_baru;
     } catch (Exception $ex) {
         mysqli_rollback($conn);
@@ -129,19 +134,45 @@ require 'header.php';
         <select class="form-select" name="level_pedas" id="level_pedas">
           <?php foreach ($pedas_list as $p): ?><option <?= $p==='Sedang'?'selected':'' ?>><?= $p ?></option><?php endforeach; ?>
         </select></div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold d-block">Metode pembayaran</label>
+        <div class="btn-group w-100" role="group" aria-label="Metode pembayaran">
+          <input type="radio" class="btn-check" name="metode_bayar" id="mTunai" value="Tunai" checked>
+          <label class="btn btn-outline-pink" for="mTunai">Tunai</label>
+          <input type="radio" class="btn-check" name="metode_bayar" id="mQris" value="QRIS">
+          <label class="btn btn-outline-pink" for="mQris">QRIS</label>
+        </div>
+      </div>
+
       <div class="total-box d-flex justify-content-between align-items-center mb-3">
         <span class="fw-bold">Total bayar <span class="text-secondary fw-normal" id="infoHarga"></span></span>
         <span class="nilai" id="totalTampil">Rp 0</span></div>
-      <div class="mb-2"><label class="form-label fw-semibold" for="uang">Uang diterima (Rp)</label>
-        <input type="number" class="form-control" name="uang_diterima" id="uang" min="0" required></div>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        <button type="button" class="btn btn-sm btn-outline-pink" id="uangPas">Uang pas</button>
-        <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="10000">10.000</button>
-        <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="20000">20.000</button>
-        <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="50000">50.000</button>
+
+      <div id="blokTunai">
+        <div class="mb-2"><label class="form-label fw-semibold" for="uang">Uang diterima (Rp)</label>
+          <input type="number" class="form-control" name="uang_diterima" id="uang" min="0" required></div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="btn btn-sm btn-outline-pink" id="uangPas">Uang pas</button>
+          <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="10000">10.000</button>
+          <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="20000">20.000</button>
+          <button type="button" class="btn btn-sm btn-outline-pink uang-cepat" data-n="50000">50.000</button>
+        </div>
+        <div class="d-flex justify-content-between mb-3"><span class="fw-semibold">Kembalian</span>
+          <span class="fw-bold" id="kembalianTampil">Rp 0</span></div>
       </div>
-      <div class="d-flex justify-content-between mb-3"><span class="fw-semibold">Kembalian</span>
-        <span class="fw-bold" id="kembalianTampil">Rp 0</span></div>
+
+      <div id="blokQris" class="d-none text-center mb-3">
+        <div class="total-box">
+          <div class="fw-semibold mb-2">Scan QRIS untuk membayar</div>
+          <img src="assets/qris.png" alt="Kode QRIS" class="img-fluid" style="max-width:220px"
+               onerror="this.style.display='none';document.getElementById('qrisInfo').classList.remove('d-none')">
+          <div id="qrisInfo" class="d-none text-secondary small">Taruh gambar QRIS toko di <code>assets/qris.png</code></div>
+          <div class="fw-bold mt-2" id="qrisTotal"></div>
+          <div class="text-secondary small">Setelah pembayaran masuk, klik Simpan transaksi.</div>
+        </div>
+      </div>
+
       <button class="btn btn-pink w-100 py-2">Simpan transaksi</button>
     </form>
   </div>
@@ -150,16 +181,17 @@ require 'header.php';
 <div class="card">
   <div class="card-header">Transaksi hari ini</div>
   <div class="table-responsive"><table class="table mb-0">
-    <thead><tr><th>No. nota</th><th>Jam</th><th>Menu</th><th>Pedas</th><th class="text-end">Qty</th><th class="text-end">Total</th><th class="text-end">Kembali</th><th class="no-print"></th></tr></thead>
+    <thead><tr><th>No. nota</th><th>Jam</th><th>Menu</th><th>Pedas</th><th>Metode</th><th class="text-end">Qty</th><th class="text-end">Total</th><th class="text-end">Kembali</th><th class="no-print"></th></tr></thead>
     <tbody>
     <?php if (mysqli_num_rows($riwayat) === 0): ?>
-      <tr><td colspan="8" class="text-center text-secondary py-4">Belum ada transaksi hari ini. Isi form di atas untuk mencatat penjualan pertama.</td></tr>
+      <tr><td colspan="9" class="text-center text-secondary py-4">Belum ada transaksi hari ini. Isi form di atas untuk mencatat penjualan pertama.</td></tr>
     <?php endif; while ($t = mysqli_fetch_assoc($riwayat)): ?>
       <tr>
         <td><?= e($t['no_nota']) ?></td>
         <td><?= date('H:i', strtotime($t['tanggal'])) ?></td>
         <td><span class="badge <?= $t['nama_menu']==='Batagor'?'badge-butter':'badge-pink' ?>"><?= e($t['nama_menu']) ?></span></td>
         <td><?= e($t['level_pedas']) ?></td>
+        <td><span class="badge <?= ($t['metode_bayar'] ?? 'Tunai')==='QRIS' ? 'badge-butter' : 'badge-pink' ?>"><?= e($t['metode_bayar'] ?? 'Tunai') ?></span></td>
         <td class="text-end"><?= (int)$t['qty'] ?></td>
         <td class="text-end"><?= rupiah($t['total_bayar']) ?></td>
         <td class="text-end"><?= rupiah($t['kembalian']) ?></td>
@@ -179,6 +211,8 @@ const DATA = <?= json_encode($harga_js) ?>;
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp ' + (n||0).toLocaleString('id-ID');
 let total = 0;
+const metode = () => document.querySelector('input[name="metode_bayar"]:checked').value;
+
 function hitung(){
   const m = DATA[$('nama_menu').value] || {harga:5000, stok:0};
   const qty = Math.max(parseInt($('qty').value)||0, 0);
@@ -186,10 +220,18 @@ function hitung(){
   $('qty').max = m.stok;
   $('infoHarga').textContent = '(@ ' + rp(m.harga) + ')';
   $('totalTampil').textContent = rp(total);
+  $('qrisTotal').textContent = rp(total);
+
+  const qris = metode() === 'QRIS';
+  $('blokTunai').classList.toggle('d-none', qris);
+  $('blokQris').classList.toggle('d-none', !qris);
+  $('uang').required = !qris;
+
   const uang = parseInt($('uang').value)||0;
   $('kembalianTampil').textContent = uang >= total ? rp(uang-total) : 'Uang kurang';
 }
 ['nama_menu','qty','uang'].forEach(i => $(i).addEventListener('input', hitung));
+document.querySelectorAll('input[name="metode_bayar"]').forEach(r => r.addEventListener('change', hitung));
 $('uangPas').onclick = () => { $('uang').value = total; hitung(); };
 document.querySelectorAll('.uang-cepat').forEach(b => b.onclick = () => { $('uang').value = b.dataset.n; hitung(); });
 hitung();

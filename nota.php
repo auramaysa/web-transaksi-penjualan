@@ -7,6 +7,7 @@ mysqli_stmt_bind_param($s, 'i', $id);
 mysqli_stmt_execute($s);
 $t = mysqli_fetch_assoc(mysqli_stmt_get_result($s));
 if (!$t) { die('Nota tidak ditemukan.'); }
+$metode = $t['metode_bayar'] ?? 'Tunai';
 ?>
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><title>Nota <?= e($t['no_nota']) ?></title>
@@ -28,10 +29,15 @@ button{margin-top:14px;width:100%;padding:8px;border:0;border-radius:8px;backgro
   <hr>
   <div class="r"><span><?= e($t['nama_menu']) ?> x<?= (int)$t['qty'] ?></span><span><?= rupiah($t['harga_satuan'] * $t['qty']) ?></span></div>
   <div class="r"><span>Level pedas</span><span><?= e($t['level_pedas']) ?></span></div>
+  <div class="r"><span>Metode bayar</span><span><?= e($metode) ?></span></div>
   <hr>
   <div class="r b"><span>Total</span><span><?= rupiah($t['total_bayar']) ?></span></div>
-  <div class="r"><span>Tunai</span><span><?= rupiah($t['uang_diterima']) ?></span></div>
-  <div class="r"><span>Kembali</span><span><?= rupiah($t['kembalian']) ?></span></div>
+  <?php if ($metode === 'Tunai'): ?>
+    <div class="r"><span>Tunai</span><span><?= rupiah($t['uang_diterima']) ?></span></div>
+    <div class="r"><span>Kembali</span><span><?= rupiah($t['kembalian']) ?></span></div>
+  <?php else: ?>
+    <div class="r"><span>Dibayar via QRIS</span><span><?= rupiah($t['total_bayar']) ?></span></div>
+  <?php endif; ?>
   <hr><div class="c">Terima kasih, selamat menikmati!</div>
   <button onclick="window.print()">Cetak nota</button>
 </div></body></html>
