@@ -94,7 +94,7 @@ $total_porsi = array_sum($porsi);
 
 $riwayat = mysqli_query($conn, "SELECT * FROM transaksi WHERE DATE(tanggal) = CURDATE() ORDER BY id DESC LIMIT 15");
 
-$judul = 'Kasir - Batagor & Cimol 5K';
+$judul = 'Kasir - Bacim AA Fahmi uyy</h2';
 $harga_js = [];
 foreach ($menu as $k => $v) $harga_js[$k] = ['harga' => (int)$v['harga'], 'stok' => (int)$v['stok']];
 
